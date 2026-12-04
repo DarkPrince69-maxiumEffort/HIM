@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06030d">
+<meta name="description" content="HIM — your personal fitness system.">
+<title>HIM — The System</title>
+<style>
+:root{--bg:#06030d;--panel:#0d0719;--panel2:#130a24;--line:#351b63;--blue:#9d4edd;--cyan:#d4a5ff;--muted:#9683b5;--white:#f4ecff;--green:#56e3a2;--gold:#f5cc6b;--red:#ff6d83}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -15%,#28104a 0%,#0b0516 38%,var(--bg) 68%);color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:760px;margin:auto;padding:22px 16px 100px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.brand{letter-spacing:.34em;font-weight:900;font-size:24px;color:#fff;text-shadow:0 0 22px #9d4eddcc,0 0 42px #6a1b9a88}
+.sub{font-size:10px;letter-spacing:.22em;color:var(--blue);margin-top:4px}
+.pill{border:1px solid var(--line);color:var(--cyan);padding:7px 10px;font-size:10px;letter-spacing:.12em;border-radius:3px}
+h1{font-size:27px;letter-spacing:.08em;margin:0 0 5px;text-transform:uppercase}
+.eyebrow{font-size:10px;letter-spacing:.2em;color:var(--blue);margin-bottom:9px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.panel{background:linear-gradient(145deg,#130924ef,#080411ee);border:1px solid var(--line);padding:17px;margin:13px 0;position:relative;box-shadow:0 10px 34px #0009,inset 0 0 24px #7b2cbf14}
+.panel:before{content:"";position:absolute;top:-1px;left:14px;width:54px;height:2px;background:var(--blue);box-shadow:0 0 12px var(--blue)}
+.hero{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.level{font-size:42px;font-weight:900;color:var(--cyan);text-shadow:0 0 20px #b565ffaa,0 0 36px #7b2cbf66}
+.rank{color:var(--gold);font-size:11px;letter-spacing:.2em;margin-top:2px}
+.xpbar{height:8px;background:#1b0f30;margin:13px 0 7px;overflow:hidden;border:1px solid #351c5e}
+.xpfill{height:100%;width:0;background:linear-gradient(90deg,#5a189a,#9d4edd,#e0aaff);box-shadow:0 0 14px #b565ff;transition:width .3s ease}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:#0f081c;border:1px solid #2d1752;padding:13px}
+.stat strong{display:block;font-size:23px;color:var(--cyan);margin-top:5px}
+.stat label{font-size:10px;letter-spacing:.14em;color:var(--muted)}
+.stat .hint{font-size:10px;color:#8a76ab;margin-top:4px}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:24px 0 8px}
+.sectionhead h2{font-size:14px;letter-spacing:.17em;margin:0}
+.tag{font-size:9px;color:var(--blue);letter-spacing:.12em}
+.quest{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #29154a}
+.quest:last-child{border:0}
+.check{width:26px;height:26px;border:1px solid #5e35a1;background:#0d0719;color:var(--green);border-radius:2px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:900}
+.check.done{background:#10382f;border-color:var(--green)}
+.questbody{flex:1;min-width:0}
+.questname{font-size:13px;font-weight:650}
+.questdesc{font-size:11px;color:var(--muted);margin-top:3px}
+.qbar{height:4px;background:#1c1030;margin-top:6px;border-radius:2px;overflow:hidden}
+.qfill{height:100%;background:var(--green);transition:width .25s ease}
+.questxp{margin-left:auto;color:var(--gold);font-size:11px;white-space:nowrap}
+nav{position:fixed;bottom:0;left:0;right:0;background:#06030dee;border-top:1px solid #351b63;display:flex;justify-content:center;gap:0;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom));backdrop-filter:blur(14px);z-index:5}
+nav button{background:none;border:0;color:#8572a6;padding:8px 13px;font-size:10px;letter-spacing:.08em}
+nav button.active{color:var(--cyan);text-shadow:0 0 12px #b565ff}
+.view{display:none}
+.view.active{display:block}
+.btn{background:linear-gradient(100deg,#6a1b9a,#4a148c);border:1px solid #c77dff;box-shadow:0 0 16px #7b2cbf55;color:white;padding:11px 14px;font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.btn.secondary{background:#110820;border-color:#45247a;color:var(--cyan)}
+.btn.danger{background:#321321;border-color:#7e3046;color:#ff9aad}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px}
+.delbtn{background:none;border:1px solid #412370;color:#9683b5;font-size:12px;padding:2px 8px;border-radius:2px;margin-left:6px}
+.delbtn:hover,.delbtn:active{border-color:var(--red);color:var(--red)}
+input,select,textarea{width:100%;background:#080412;border:1px solid #391e66;color:var(--white);padding:11px;margin:6px 0 12px;border-radius:2px}
+label.formlabel{display:block;color:var(--muted);font-size:10px;letter-spacing:.12em;margin-top:8px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.record{border-bottom:1px solid #281447;padding:11px 0;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.record:last-child{border:0}
+.notice{border-left:2px solid var(--blue);padding:10px 12px;background:#120924;color:#cbb8eb;font-size:11px;line-height:1.5;margin:12px 0}
+.quotebox{border-left:2px solid var(--gold);padding:12px 14px;background:#110821;color:#e3d5fa;font-size:12px;line-height:1.6;margin:14px 0}
+.quotebox .qmeta{color:var(--gold);font-size:10px;letter-spacing:.14em;margin-top:6px;text-transform:uppercase}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#180b2e;border:1px solid var(--blue);padding:12px 18px;z-index:10;box-shadow:0 0 24px #9d4edd88;font-size:12px;display:none;max-width:90%;text-align:center}
+.empty{color:var(--muted);font-size:12px;padding:12px 0}
+.streak{color:var(--green);font-size:10px;letter-spacing:.14em;margin-top:4px}
+.syncdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--muted);margin-right:6px;vertical-align:middle}
+.syncdot.ok{background:var(--green);box-shadow:0 0 8px var(--green)}
+.syncdot.err{background:var(--red);box-shadow:0 0 8px var(--red)}
+#authGate{max-width:440px;margin:40px auto;padding:0 16px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tabbtn{background:#091522;border:1px solid #351c5e;color:var(--muted);padding:10px;font-size:11px;letter-spacing:.14em;font-weight:700}
+.tabbtn.active{background:#241145;border-color:var(--blue);color:var(--cyan)}
+details{margin-top:12px;border:1px solid #2e1754;background:#0a0514;padding:10px 12px}
+summary{cursor:pointer;font-size:11px;letter-spacing:.12em;color:var(--cyan);font-weight:650}
+footer{text-align:center;color:#644f87;font-size:9px;letter-spacing:.14em;margin-top:30px}
+@media(min-width:600px){
+ .grid{grid-template-columns:repeat(4,1fr)}
+ #summaryGrid{grid-template-columns:repeat(4,1fr)}
+ .app{padding-top:30px}
+}
+
+#lightningLayer{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+#lightningLayer svg{width:100%;height:100%;display:block}
+.bolt-glow{fill:none;stroke:#9d4edd;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;filter:blur(6px);opacity:.75}
+.bolt-mid{fill:none;stroke:#c77dff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.95}
+.bolt-core{fill:none;stroke:#f7ebff;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;opacity:1}
+.app,nav,#authGate{position:relative;z-index:2}
+nav{position:fixed;z-index:5}
+</style>
+</head>
+<body>
+<div id="lightningLayer" aria-hidden="true"><svg id="lightningSvg"></svg></div>
+<div class="toast" id="toast"></div>
+
+<!-- LOGIN / CLOUD SYNC GATE -->
+<div id="authGate">
+ <div style="text-align:center;margin-bottom:24px">
+  <div class="brand">HIM</div>
+  <div class="sub">PERSONAL FITNESS SYSTEM</div>
+ </div>
+ <div class="panel">
+  <div class="eyebrow">[ PLAYER ACCESS ]</div>
+  <div class="tabs">
+   <button class="tabbtn active" id="tabLogin" type="button">LOGIN</button>
+   <button class="tabbtn" id="tabSignup" type="button">CREATE ACCOUNT</button>
+  </div>
+  <label class="formlabel">EMAIL</label>
+  <input type="email" id="authEmail" placeholder="player@example.com" autocomplete="email">
+  <label class="formlabel">PASSWORD</label>
+  <input type="password" id="authPass" placeholder="••••••••" autocomplete="current-password">
+  <button class="btn" id="authSubmit" style="width:100%;margin-top:4px">ENTER THE SYSTEM</button>
+  <button class="btn secondary" id="offlineContinue" type="button" style="width:100%;margin-top:8px">CONTINUE OFFLINE ON THIS DEVICE</button>
+
+  <details id="cloudSetupBox">
+   <summary>CLOUD SERVER SETUP (ONE-TIME FOR CROSS-DEVICE SYNC)</summary>
+   <p class="muted small" style="margin-top:8px;line-height:1.5">
+    To sync your login &amp; progress across any browser or phone automatically, paste your free <b>Supabase</b> Project URL and Anon Key below.
+   </p>
+   <label class="formlabel">SUPABASE PROJECT URL</label>
+   <input id="sbUrl" placeholder="https://xyzcompany.supabase.co">
+   <label class="formlabel">SUPABASE ANON PUBLIC KEY</label>
+   <input id="sbKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+   <button class="btn secondary" id="saveCloudCfg" type="button" style="width:100%">SAVE SERVER CONFIG</button>
+  </details>
+ </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app" id="mainApp" style="display:none">
+<header>
+ <div><div class="brand">HIM</div><div class="sub">PERSONAL FITNESS SYSTEM</div></div>
+ <div class="pill" id="syncBadge"><span class="syncdot" id="syncDot"></span><span id="datepill">SYSTEM ONLINE</span></div>
+</header>
+
+<main>
+<section class="view active" id="status">
+<div class="eyebrow">[ PLAYER STATUS ]</div>
+<div class="panel">
+ <div class="hero">
+  <div>
+   <h1 id="playerName">PLAYER</h1>
+   <div class="rank" id="rank">RANK: UNAWAKENED</div>
+   <div class="streak" id="streakText">CONSISTENT FOR: 0 DAYS</div>
+  </div>
+  <div style="text-align:right">
+   <div class="level" id="level">01</div>
+   <div class="muted" style="font-size:9px;letter-spacing:.15em">LEVEL</div>
+  </div>
+ </div>
+ <div class="xpbar"><div class="xpfill" id="xpfill"></div></div>
+ <div class="small muted" id="xptext">0 / 250 EXP TO NEXT LEVEL</div>
+</div>
+
+<div class="sectionhead"><h2>ATTRIBUTES</h2><span class="tag">ALLOCATE POINTS ON LEVEL-UP</span></div>
+<div class="grid" id="statsGrid"></div>
+
+<div class="panel" style="margin-top:16px">
+ <div class="eyebrow">[ SYSTEM MESSAGE ]</div>
+ <div id="systemMessage" style="font-size:13px;line-height:1.6">Your journey begins now. Record real actions. Earn your progress.</div>
+</div>
+
+<div class="sectionhead"><h2>DAILY QUESTS</h2><span class="tag" id="questCount">0 / 3 COMPLETE</span></div>
+<div class="panel" id="dailyQuests"></div>
+
+<div class="quotebox">
+ <div id="disciplineQuote">"Discipline is choosing between what you want now and what you want most."</div>
+ <div class="qmeta" id="consistencyFooter">DISCIPLINE • CONSISTENT FOR 0 DAYS</div>
+</div>
+</section>
+
+<section class="view" id="quests">
+<div class="eyebrow">[ MISSION BOARD ]</div>
+<h1>Quests</h1>
+<p class="muted small">Complete today's objectives to earn EXP, tap a checked quest to uncheck it, or edit the tasks and targets below.</p>
+<div class="panel" id="questBoard"></div>
+
+<div class="panel">
+ <div class="eyebrow">[ EDIT DAILY TASKS ]</div>
+ <p class="muted small">Customize the 3 daily task titles, descriptions, and EXP rewards to match your actual routine.</p>
+ <label class="formlabel">SELECT TASK TO EDIT</label>
+ <select id="editQuestSelect">
+  <option value="0">Task 1 — Training / Recovery</option>
+  <option value="1">Task 2 — Daily Movement</option>
+  <option value="2">Task 3 — Nutrition</option>
+ </select>
+ <label class="formlabel">TASK NAME</label>
+ <input id="editQuestName" maxlength="40" placeholder="e.g. EVENING WALK">
+ <label class="formlabel">TASK DESCRIPTION</label>
+ <input id="editQuestDesc" maxlength="120" placeholder="e.g. Walk 4,000 steps after dinner.">
+ <label class="formlabel">TASK EXP (5 – 50)</label>
+ <input type="number" id="editQuestXp" min="5" max="50" value="10">
+ <div class="btnrow">
+  <button class="btn" id="saveQuestEdit" type="button">SAVE TASK</button>
+  <button class="btn secondary" id="resetDefaultQuests" type="button">RESTORE DEFAULT TASKS</button>
+ </div>
+</div>
+
+<div class="panel">
+ <div class="eyebrow">[ EDIT DAILY TARGETS ]</div>
+ <label class="formlabel">DAILY STEP TARGET</label><input type="number" id="stepTarget" min="0" max="50000">
+ <label class="formlabel">DAILY PROTEIN TARGET (GRAMS)</label><input type="number" id="proteinTarget" min="0" max="300">
+ <button class="btn" id="saveTargets">SAVE TARGETS</button>
+</div>
+</section>
+
+<section class="view" id="training">
+<div class="eyebrow">[ TRAINING LOG ]</div>
+<h1>Training</h1>
+<p class="muted small">Log or edit your sessions. Your history becomes your proof of progress.</p>
+<div class="panel">
+ <div class="eyebrow" id="workoutFormTitle">[ LOG A SESSION ]</div>
+ <label class="formlabel">EXERCISE</label><input id="exercise" list="exerciseList" placeholder="e.g. Dumbbell bench press">
+ <datalist id="exerciseList"></datalist>
+ <div class="row">
+  <div><label class="formlabel">SETS</label><input type="number" id="sets" min="1" value="3"></div>
+  <div><label class="formlabel">REPS PER SET</label><input type="number" id="reps" min="1" value="10"></div>
+ </div>
+ <div class="row">
+  <div><label class="formlabel">WEIGHT (KG, OPTIONAL)</label><input type="number" id="weight" min="0" step="0.5" placeholder="0"></div>
+  <div><label class="formlabel">SESSION TYPE</label><select id="sessionType"><option>Strength</option><option>Cardio</option><option>Mobility</option><option>Other</option></select></div>
+ </div>
+ <div class="btnrow">
+  <button class="btn" id="logWorkout">RECORD TRAINING + 10 EXP</button>
+  <button class="btn secondary" id="cancelEditWorkout" type="button" style="display:none">CANCEL EDIT</button>
+ </div>
+</div>
+<div class="panel"><div class="eyebrow">[ RECENT TRAINING ]</div><div id="workoutHistory" class="empty">No sessions recorded yet.</div></div>
+</section>
+
+<section class="view" id="stats">
+<div class="eyebrow">[ BODY & PERFORMANCE DATA ]</div>
+<h1>Statistics</h1>
+<div class="panel">
+ <div class="eyebrow">[ DAILY CHECK-IN ]</div>
+ <div class="row">
+  <div><label class="formlabel">BODY WEIGHT (KG)</label><input type="number" id="bodyWeight" step="0.1" min="20" max="300" placeholder="e.g. 74"></div>
+  <div><label class="formlabel">PROTEIN TODAY (G)</label><input type="number" id="proteinToday" min="0" max="500" placeholder="e.g. 90"></div>
+ </div>
+ <label class="formlabel">STEPS TODAY</label><input type="number" id="stepsToday" min="0" max="100000" placeholder="e.g. 5000">
+ <button class="btn" id="saveCheckin">SAVE CHECK-IN</button>
+</div>
+<div class="grid" id="summaryGrid"></div>
+<div class="panel"><div class="eyebrow">[ BODY WEIGHT HISTORY ]</div><div id="weightHistory" class="empty">No weigh-ins recorded yet.</div></div>
+<div class="panel"><div class="eyebrow">[ PERSONAL RECORDS ]</div><div id="records" class="empty">Log training to build your records.</div></div>
+</section>
+
+<section class="view" id="profile">
+<div class="eyebrow">[ PLAYER CONFIGURATION ]</div>
+<h1>Player</h1>
+<div class="panel"><label class="formlabel">PLAYER NAME</label><input id="nameInput" maxlength="24" placeholder="PLAYER"><button class="btn" id="saveName">UPDATE PLAYER</button></div>
+
+<div class="panel">
+ <div class="eyebrow">[ ACCOUNT &amp; CLOUD SYNC ]</div>
+ <div class="record"><span>Logged in as</span><b id="accountEmail">Offline Mode</b></div>
+ <div class="record"><span>Sync status</span><b id="syncStatusText">Local device only</b></div>
+ <div class="btnrow" style="margin-top:12px">
+  <button class="btn secondary" id="syncNowBtn">SYNC NOW</button>
+  <button class="btn secondary" id="logoutBtn">LOGOUT / SWITCH ACCOUNT</button>
+ </div>
+</div>
+
+<div class="panel">
+ <div class="eyebrow">[ SYSTEM DATA ]</div>
+ <div class="record"><span>Account created</span><b id="created"></b></div>
+ <div class="record"><span>Total EXP earned</span><b id="totalExp"></b></div>
+ <div class="record"><span>Training sessions</span><b id="totalSessions"></b></div>
+ <div class="record"><span>Completed quests</span><b id="totalQuests"></b></div>
+</div>
+
+<div class="panel">
+ <div class="eyebrow">[ DAY RESET — CLEAR A SPECIFIC DAY ]</div>
+ <p class="muted small">Clear quests, check-ins, weigh-ins, and workouts for one chosen date without wiping your full history.</p>
+ <label class="formlabel">SELECT DATE TO RESET</label>
+ <input type="date" id="resetDayInput">
+ <div class="btnrow">
+  <button class="btn danger" id="resetDayBtn" type="button">RESET SELECTED DAY</button>
+ </div>
+</div>
+
+<div class="panel">
+ <div class="eyebrow">[ BACKUP &amp; FULL RESET ]</div>
+ <p class="muted small">Optional manual JSON backup if you want a local file copy.</p>
+ <div class="btnrow">
+  <button class="btn secondary" id="exportData">EXPORT BACKUP</button>
+  <button class="btn secondary" id="importData">IMPORT BACKUP</button>
+  <button class="btn danger" id="resetData">RESET ALL DATA</button>
+ </div>
+ <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+</div>
+</section>
+</main>
+<footer>HIM // YOUR REAL-WORLD PROGRESS IS THE ONLY METRIC THAT MATTERS</footer>
+</div>
+
+<nav id="bottomNav" style="display:none">
+<button class="active" data-view="status">STATUS</button>
+<button data-view="quests">QUESTS</button>
+<button data-view="training">TRAIN</button>
+<button data-view="stats">DATA</button>
+<button data-view="profile">PLAYER</button>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const KEY='him_system_v1';
+const CFG_KEY='him_cloud_cfg_v1';
+const LOCAL_USER_KEY='him_local_users_v1';
+const SESSION_KEY='him_active_session_v1';
+
+const today=()=>new Date().toLocaleDateString('en-CA');
+const dateLabel=()=>new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+
+const defaultTaskDefs=()=>([
+ {id:'train',name:'TRAINING / RECOVERY',desc:'Log a training session or mark a planned recovery day.',xp:10,custom:false},
+ {id:'steps',name:'DAILY MOVEMENT',desc:'Reach your daily step target.',xp:10,custom:false},
+ {id:'protein',name:'NUTRITION',desc:'Reach your daily protein target.',xp:10,custom:false}
+]);
+
+const QUOTES=[
+ '"Discipline is choosing between what you want now and what you want most."',
+ '"We do not rise to the level of our goals; we fall to the level of our systems."',
+ '"Consistency is what transforms average into excellence."',
+ '"Action is the foundational key to all success."',
+ '"A day is won in small, unglamorous decisions."'
+];
+
+const defaults=()=>({
+ name:'PLAYER',
+ level:1,
+ xp:0,
+ totalXp:0,
+ points:0,
+ attrs:{STR:1,VIT:1,AGI:1,END:1},
+ taskDefs:defaultTaskDefs(),
+ stepTarget:5000,
+ proteinTarget:100,
+ created:today(),
+ quests:{},
+ workouts:[],
+ weights:[],
+ checkins:[],
+ lastDate:today(),
+ totalQuests:0,
+ updatedAt:0
+});
+
+let data=defaults();
+let toastTimer=null;
+let authMode='login';
+let sbClient=null;
+let currentUser=null;
+let editingWorkoutIdx=null;
+
+function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',2800);}
+const DEFAULT_CLOUD_CFG={url:'https://mnvxtahlhgbscfedckld.supabase.co',key:'sb_publishable_FcIi4Elj2RSqLWM0t8tRMg_ZL20mmN_'};
+function getCloudCfg(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(CFG_KEY)||'{}');
+  return {
+   url:(saved.url||DEFAULT_CLOUD_CFG.url||'').trim(),
+   key:(saved.key||DEFAULT_CLOUD_CFG.key||'').trim()
+  };
+ }catch(e){
+  return {
+   url:(DEFAULT_CLOUD_CFG.url||'').trim(),
+   key:(DEFAULT_CLOUD_CFG.key||'').trim()
+  };
+ }
+}
+function initSupabase(){
+ const cfg=getCloudCfg();
+ document.getElementById('sbUrl').value=cfg.url||'';
+ document.getElementById('sbKey').value=cfg.key||'';
+ if(cfg.url && cfg.key && window.supabase){
+  try{sbClient=window.supabase.createClient(cfg.url,cfg.key);return true;}catch(e){sbClient=null;}
+ }
+ return false;
+}
+function setSyncState(state,text){
+ const dot=document.getElementById('syncDot');
+ const statusText=document.getElementById('syncStatusText');
+ dot.className='syncdot'+(state==='ok'?' ok':state==='err'?' err':'');
+ statusText.textContent=text;
+}
+function storageKeyForUser(){return !currentUser?KEY:KEY+'_'+currentUser.email.toLowerCase();}
+
+function normalizeData(parsed){
+ const base=defaults();
+ const merged={...base,...(parsed||{})};
+ const rawAttrs=(parsed&&parsed.attrs)||{};
+ merged.attrs={
+  STR:Number(rawAttrs.STR??base.attrs.STR),
+  VIT:Number(rawAttrs.VIT??base.attrs.VIT),
+  AGI:Number(rawAttrs.AGI??base.attrs.AGI),
+  END:Number(rawAttrs.END??base.attrs.END)
+ };
+ const defs=defaultTaskDefs();
+ const rawTasks=Array.isArray(parsed&&parsed.taskDefs)?parsed.taskDefs:defs;
+ merged.taskDefs=[0,1,2].map(i=>{
+  const item=rawTasks[i]||{};
+  return {
+   id:item.id||defs[i].id,
+   name:(item.name||defs[i].name).trim().toUpperCase(),
+   desc:(item.desc||defs[i].desc).trim(),
+   xp:Math.min(50,Math.max(5,Number(item.xp)||defs[i].xp)),
+   custom:Boolean(item.custom)
+  };
+ });
+ return merged;
+}
+
+function loadLocal(){
+ try{return normalizeData(JSON.parse(localStorage.getItem(storageKeyForUser())||'{}'));}
+ catch(e){return defaults();}
+}
+
+async function save(){
+ data.updatedAt=Date.now();
+ localStorage.setItem(storageKeyForUser(),JSON.stringify(data));
+ if(currentUser && currentUser.mode==='local'){
+  let users=JSON.parse(localStorage.getItem(LOCAL_USER_KEY)||'{}');
+  if(users[currentUser.email]){
+   users[currentUser.email].data=data;
+   localStorage.setItem(LOCAL_USER_KEY,JSON.stringify(users));
+  }
+ }
+ if(currentUser && currentUser.mode==='cloud' && sbClient){
+  setSyncState('','Syncing...');
+  const {error}=await sbClient.from('him_profiles').upsert({
+   user_id:currentUser.id,email:currentUser.email,state:data,updated_at:new Date().toISOString()
+  },{onConflict:'user_id'});
+  if(error)setSyncState('err','Sync error: '+error.message);
+  else setSyncState('ok','Synced to cloud');
+ }
+}
+
+async function pullCloudData(){
+ if(!currentUser || currentUser.mode!=='cloud' || !sbClient)return;
+ setSyncState('','Loading cloud save...');
+ const {data:row,error}=await sbClient.from('him_profiles').select('state').eq('user_id',currentUser.id).maybeSingle();
+ if(error){setSyncState('err','Cloud load failed');return;}
+ const localData=loadLocal();
+ if(row && row.state){
+  const cloudData=normalizeData(row.state);
+  if((cloudData.updatedAt||0)>=(localData.updatedAt||0)){
+   data=cloudData;
+   localStorage.setItem(storageKeyForUser(),JSON.stringify(data));
+  }else{
+   data=localData;
+   await save();
+  }
+ }else{
+  data=localData;
+  await save();
+ }
+ setSyncState('ok','Synced to cloud');
+ render();
+}
+
+function enterApp(user){
+ currentUser=user;
+ localStorage.setItem(SESSION_KEY,JSON.stringify(user));
+ data=loadLocal();
+ document.getElementById('authGate').style.display='none';
+ document.getElementById('mainApp').style.display='block';
+ document.getElementById('bottomNav').style.display='flex';
+ document.getElementById('accountEmail').textContent=user.email;
+ if(!document.getElementById('resetDayInput').value){
+  document.getElementById('resetDayInput').value=today();
+ }
+ if(user.mode==='cloud'){setSyncState('ok','Cloud account connected');pullCloudData();}
+ else setSyncState('','Local account (configure Supabase for cross-device sync)');
+ render();
+}
+
+document.getElementById('tabLogin').onclick=()=>{
+ authMode='login';
+ document.getElementById('tabLogin').classList.add('active');
+ document.getElementById('tabSignup').classList.remove('active');
+ document.getElementById('authSubmit').textContent='ENTER THE SYSTEM';
+};
+document.getElementById('tabSignup').onclick=()=>{
+ authMode='signup';
+ document.getElementById('tabSignup').classList.add('active');
+ document.getElementById('tabLogin').classList.remove('active');
+ document.getElementById('authSubmit').textContent='CREATE PLAYER ACCOUNT';
+};
+document.getElementById('saveCloudCfg').onclick=()=>{
+ const url=document.getElementById('sbUrl').value.trim();
+ const key=document.getElementById('sbKey').value.trim();
+ if(!url||!key){toast('ENTER BOTH URL AND ANON KEY');return;}
+ localStorage.setItem(CFG_KEY,JSON.stringify({url,key}));
+ initSupabase();
+ toast('CLOUD SERVER SAVED');
+};
+
+document.getElementById('authSubmit').onclick=async()=>{
+ const email=document.getElementById('authEmail').value.trim().toLowerCase();
+ const password=document.getElementById('authPass').value;
+ if(!email||password.length<4){toast('ENTER EMAIL & PASSWORD (MIN 4 CHARS)');return;}
+ if(sbClient){
+  toast(authMode==='signup'?'CREATING CLOUD ACCOUNT...':'LOGGING IN...');
+  if(authMode==='signup'){
+   const {data:res,error}=await sbClient.auth.signUp({email,password});
+   if(error){toast(error.message.toUpperCase());return;}
+   if(res.user){toast('ACCOUNT CREATED');enterApp({id:res.user.id,email,mode:'cloud'});}
+  }else{
+   const {data:res,error}=await sbClient.auth.signInWithPassword({email,password});
+   if(error){toast(error.message.toUpperCase());return;}
+   if(res.user){toast('WELCOME BACK');enterApp({id:res.user.id,email,mode:'cloud'});}
+  }
+  return;
+ }
+ let users=JSON.parse(localStorage.getItem(LOCAL_USER_KEY)||'{}');
+ if(authMode==='signup'){
+  if(users[email]){toast('ACCOUNT ALREADY EXISTS — SWITCH TO LOGIN');return;}
+  users[email]={password,data:defaults()};
+  localStorage.setItem(LOCAL_USER_KEY,JSON.stringify(users));
+  toast('LOCAL ACCOUNT CREATED');
+  enterApp({id:email,email,mode:'local'});
+ }else{
+  if(!users[email]||users[email].password!==password){toast('INVALID EMAIL OR PASSWORD');return;}
+  toast('WELCOME BACK');
+  enterApp({id:email,email,mode:'local'});
+ }
+};
+
+document.getElementById('offlineContinue').onclick=()=>enterApp({id:'offline',email:'Offline Guest',mode:'local'});
+document.getElementById('logoutBtn').onclick=async()=>{
+ if(sbClient)await sbClient.auth.signOut().catch(()=>{});
+ localStorage.removeItem(SESSION_KEY);
+ currentUser=null;
+ document.getElementById('mainApp').style.display='none';
+ document.getElementById('bottomNav').style.display='none';
+ document.getElementById('authGate').style.display='block';
+ toast('LOGGED OUT');
+};
+document.getElementById('syncNowBtn').onclick=async()=>{
+ if(!currentUser||currentUser.mode!=='cloud'){toast('CONFIGURE CLOUD SERVER ON LOGIN SCREEN TO SYNC');return;}
+ await save();await pullCloudData();toast('CLOUD SYNC COMPLETE');
+};
+
+function ensureDay(){if(data.lastDate!==today()){data.lastDate=today();save();}}
+// Slower, steadier XP curve: 250 base + 75 per level
+function xpNeed(){return 250+(data.level-1)*75;}
+
+function award(amount){
+ data.xp+=amount;
+ data.totalXp=Math.max(0,data.totalXp+amount);
+ let leveled=false;
+ while(data.xp>=xpNeed()){
+  data.xp-=xpNeed();
+  data.level++;
+  data.points+=2;
+  leveled=true;
+ }
+ while(data.xp<0 && data.level>1){
+  data.level--;
+  data.points=Math.max(0,data.points-2);
+  data.xp+=xpNeed();
+ }
+ if(data.xp<0)data.xp=0;
+ save();
+ return leveled;
+}
+
+function calcStreak(){
+ let dates=new Set();
+ data.workouts.forEach(w=>dates.add(w.date));
+ Object.entries(data.quests).forEach(([dt,q])=>{if(q&&(q.train||q.steps||q.protein))dates.add(dt);});
+ let streak=0;
+ let d=new Date();
+ if(!dates.has(d.toLocaleDateString('en-CA')))d.setDate(d.getDate()-1);
+ while(dates.has(d.toLocaleDateString('en-CA'))){streak++;d.setDate(d.getDate()-1);}
+ return streak;
+}
+
+function getTaskDef(id){
+ return data.taskDefs.find(t=>t.id===id)||defaultTaskDefs()[0];
+}
+
+function quests(){
+ let d=data.quests[today()]||{};
+ let steps=Number(d.steps||0),protein=Number(d.protein||0);
+ let stepRem=Math.max(0,data.stepTarget-steps),protRem=Math.max(0,data.proteinTarget-protein);
+ let stepPct=data.stepTarget>0?Math.min(100,Math.round(steps/data.stepTarget*100)):100;
+ let protPct=data.proteinTarget>0?Math.min(100,Math.round(protein/data.proteinTarget*100)):100;
+
+ const t0=data.taskDefs[0];
+ const t1=data.taskDefs[1];
+ const t2=data.taskDefs[2];
+
+ return [
+  {
+   id:t0.id,
+   name:t0.name,
+   desc:t0.custom?t0.desc:t0.desc,
+   xp:t0.xp,
+   pct:done(t0.id)?100:0
+  },
+  {
+   id:t1.id,
+   name:t1.name,
+   desc:t1.custom?t1.desc:`Target: ${data.stepTarget.toLocaleString()} steps • Logged: ${steps.toLocaleString()}${stepRem?` (${stepRem.toLocaleString()} left)`:' (Target met)'}`,
+   xp:t1.xp,
+   pct:done(t1.id)?100:stepPct
+  },
+  {
+   id:t2.id,
+   name:t2.name,
+   desc:t2.custom?t2.desc:`Target: ${data.proteinTarget}g protein • Logged: ${protein}g${protRem?` (${protRem}g left)`:' (Target met)'}`,
+   xp:t2.xp,
+   pct:done(t2.id)?100:protPct
+  }
+ ];
+}
+
+function done(id){return !!(data.quests[today()]||{})[id];}
+
+function toggleQuest(id,silent=false){
+ let q=data.quests[today()]||{};
+ const xpVal=getTaskDef(id).xp;
+ if(!q[id]){
+  q[id]=true;
+  data.quests[today()]=q;
+  data.totalQuests++;
+  let leveled=award(xpVal);
+  save();
+  if(!silent){render();toast(leveled?'QUEST CLEARED // LEVEL UP! +2 POINTS':'QUEST CLEARED // +' + xpVal + ' EXP');}
+  return leveled;
+ }else{
+  q[id]=false;
+  data.quests[today()]=q;
+  data.totalQuests=Math.max(0,data.totalQuests-1);
+  award(-xpVal);
+  save();
+  if(!silent){render();toast(`QUEST UNCHECKED // -${xpVal} EXP`);}
+  return false;
+ }
+}
+
+function setMetric(key,val){let q=data.quests[today()]||{};q[key]=val;data.quests[today()]=q;save();}
+
+function startEditWorkout(idx){
+ const w=data.workouts[idx];
+ if(!w)return;
+ editingWorkoutIdx=idx;
+ document.getElementById('workoutFormTitle').textContent='[ EDIT SESSION ]';
+ document.getElementById('exercise').value=w.exercise;
+ document.getElementById('sets').value=w.sets;
+ document.getElementById('reps').value=w.reps;
+ document.getElementById('weight').value=w.weight||'';
+ document.getElementById('sessionType').value=w.type||'Strength';
+ document.getElementById('logWorkout').textContent='SAVE CHANGES';
+ document.getElementById('cancelEditWorkout').style.display='inline-block';
+ document.getElementById('exercise').focus();
+}
+
+function cancelEditWorkout(){
+ editingWorkoutIdx=null;
+ document.getElementById('workoutFormTitle').textContent='[ LOG A SESSION ]';
+ document.getElementById('exercise').value='';
+ document.getElementById('sets').value=3;
+ document.getElementById('reps').value=10;
+ document.getElementById('weight').value='';
+ document.getElementById('sessionType').value='Strength';
+ document.getElementById('logWorkout').textContent='RECORD TRAINING + 10 EXP';
+ document.getElementById('cancelEditWorkout').style.display='none';
+}
+
+function deleteWorkout(idx){
+ if(idx<0||idx>=data.workouts.length)return;
+ if(editingWorkoutIdx===idx)cancelEditWorkout();
+ else if(editingWorkoutIdx!==null && editingWorkoutIdx>idx)editingWorkoutIdx--;
+ data.workouts.splice(idx,1);
+ save();render();toast('SESSION REMOVED');
+}
+function deleteWeight(idx){
+ if(idx<0||idx>=data.weights.length)return;
+ data.weights.splice(idx,1);
+ save();render();toast('WEIGH-IN REMOVED');
+}
+
+function loadQuestEditorFields(){
+ const idx=Number(document.getElementById('editQuestSelect').value)||0;
+ const t=data.taskDefs[idx]||defaultTaskDefs()[idx];
+ document.getElementById('editQuestName').value=t.name;
+ document.getElementById('editQuestDesc').value=t.desc;
+ document.getElementById('editQuestXp').value=t.xp;
+}
+
+function render(){
+ ensureDay();
+ document.getElementById('datepill').textContent=dateLabel().toUpperCase();
+ document.getElementById('playerName').textContent=data.name.toUpperCase();
+ document.getElementById('level').textContent=String(data.level).padStart(2,'0');
+ let rank=data.level>=25?'S-RANK':data.level>=18?'A-RANK':data.level>=12?'B-RANK':data.level>=6?'C-RANK':data.level>=3?'D-RANK':'UNAWAKENED';
+ document.getElementById('rank').textContent='RANK: '+rank;
+ let streak=calcStreak();
+ document.getElementById('streakText').textContent=`CONSISTENT FOR: ${streak} DAY${streak===1?'':'S'}`;
+ document.getElementById('disciplineQuote').textContent=QUOTES[streak % QUOTES.length];
+ document.getElementById('consistencyFooter').textContent=`DISCIPLINE • CONSISTENT FOR ${streak} DAY${streak===1?'':'S'}`;
+
+ let need=xpNeed();
+ document.getElementById('xpfill').style.width=(data.xp/need*100)+'%';
+ document.getElementById('xptext').textContent=`${data.xp} / ${need} EXP TO NEXT LEVEL  •  ${data.points} UNALLOCATED POINTS`;
+ document.getElementById('systemMessage').textContent=data.points?`Level-up reward available: ${data.points} attribute point(s). Allocate them below.`:'Keep showing up. Every honest log is progress.';
+ document.getElementById('statsGrid').innerHTML=Object.entries(data.attrs).map(([k,v])=>`<div class="stat"><label>${k}</label><strong>${v}</strong><div class="hint">${({STR:'Strength',VIT:'Vitality',AGI:'Agility',END:'Endurance'})[k]}</div>${data.points?`<button class="btn secondary" style="margin-top:8px;padding:5px 8px" onclick="allocate('${k}')">+1</button>`:''}</div>`).join('');
+
+ let qs=quests(),count=qs.filter(q=>done(q.id)).length;
+ document.getElementById('questCount').textContent=`${count} / ${qs.length} COMPLETE`;
+ let markup=qs.map(q=>{
+  const isDone=done(q.id);
+  return `<div class="quest"><button class="check ${isDone?'done':''}" title="${isDone?'Tap to uncheck':'Tap to complete'}" onclick="toggleQuest('${q.id}')">${isDone?'✓':''}</button><div class="questbody"><div class="questname">${esc(q.name)}</div><div class="questdesc">${esc(q.desc)}</div><div class="qbar"><div class="qfill" style="width:${q.pct}%"></div></div></div><div class="questxp">+${q.xp} EXP</div></div>`;
+ }).join('');
+ document.getElementById('dailyQuests').innerHTML=markup;
+ document.getElementById('questBoard').innerHTML=markup;
+
+ document.getElementById('stepTarget').value=data.stepTarget;
+ document.getElementById('proteinTarget').value=data.proteinTarget;
+ document.getElementById('nameInput').value=data.name;
+ document.getElementById('created').textContent=data.created;
+ document.getElementById('totalExp').textContent=data.totalXp;
+ document.getElementById('totalSessions').textContent=data.workouts.length;
+ document.getElementById('totalQuests').textContent=data.totalQuests;
+
+ let latest=data.checkins.find(x=>x.date===today())||{};
+ document.getElementById('bodyWeight').value=latest.weight??'';
+ document.getElementById('proteinToday').value=latest.protein??'';
+ document.getElementById('stepsToday').value=latest.steps??'';
+ document.getElementById('summaryGrid').innerHTML=[['SESSIONS',data.workouts.length],['TOTAL EXP',data.totalXp],['LEVEL',data.level],['QUESTS CLEARED',data.totalQuests]].map(x=>`<div class="stat"><label>${x[0]}</label><strong>${x[1]}</strong></div>`).join('');
+
+ let uniqueExercises=[...new Set(data.workouts.map(w=>w.exercise.trim()))];
+ document.getElementById('exerciseList').innerHTML=uniqueExercises.map(ex=>`<option value="${esc(ex)}">`).join('');
+
+ let recentW=data.workouts.map((w,i)=>({...w,idx:i})).slice(-8).reverse();
+ document.getElementById('workoutHistory').innerHTML=recentW.length?recentW.map(w=>`<div class="record"><span><b>${esc(w.exercise)}</b><br><span class="muted">${w.date} • ${w.type} • ${w.sets} × ${w.reps}${w.weight?` @ ${w.weight}kg`:''}</span></span><div><span style="color:var(--gold)">+10 EXP</span><button class="delbtn" title="Edit session" onclick="startEditWorkout(${w.idx})">✎</button><button class="delbtn" title="Remove session" onclick="deleteWorkout(${w.idx})">×</button></div></div>`).join(''):'No sessions recorded yet.';
+
+ let recentWt=data.weights.map((w,i)=>({...w,idx:i})).slice(-10).reverse();
+ document.getElementById('weightHistory').innerHTML=recentWt.length?recentWt.map(w=>`<div class="record"><span>${w.date}</span><div><b>${w.weight} kg</b><button class="delbtn" title="Remove weigh-in" onclick="deleteWeight(${w.idx})">×</button></div></div>`).join(''):'No weigh-ins recorded yet.';
+
+ let prs={};
+ data.workouts.forEach(w=>{
+  if(w.weight>0){
+   let key=w.exercise.trim().toLowerCase();
+   if(!prs[key]||w.weight>prs[key].weight){
+    prs[key]={label:w.exercise.trim(),weight:w.weight};
+   }
+  }
+ });
+ document.getElementById('records').innerHTML=Object.keys(prs).length?Object.values(prs).map(r=>`<div class="record"><span>${esc(r.label)}</span><b>${r.weight} kg</b></div>`).join(''):'Log weighted exercises to build your records.';
+
+ loadQuestEditorFields();
+}
+
+function allocate(k){if(data.points<1)return;data.attrs[k]++;data.points--;save();render();toast(k+' INCREASED');}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.view).classList.add('active');}));
+document.getElementById('editQuestSelect').onchange=loadQuestEditorFields;
+
+document.getElementById('saveQuestEdit').onclick=()=>{
+ const idx=Number(document.getElementById('editQuestSelect').value)||0;
+ const name=document.getElementById('editQuestName').value.trim().toUpperCase();
+ const desc=document.getElementById('editQuestDesc').value.trim();
+ const xp=Math.min(50,Math.max(5,Number(document.getElementById('editQuestXp').value)||10));
+ if(!name||!desc){toast('ENTER TASK NAME AND DESCRIPTION');return;}
+ const oldId=data.taskDefs[idx].id;
+ data.taskDefs[idx]={id:oldId,name,desc,xp,custom:true};
+ save();render();toast('TASK UPDATED');
+};
+
+document.getElementById('resetDefaultQuests').onclick=()=>{
+ data.taskDefs=defaultTaskDefs();
+ save();render();toast('DEFAULT TASKS RESTORED');
+};
+
+document.getElementById('saveTargets').onclick=()=>{data.stepTarget=Math.max(0,Number(document.getElementById('stepTarget').value)||0);data.proteinTarget=Math.max(0,Number(document.getElementById('proteinTarget').value)||0);save();render();toast('QUEST PARAMETERS UPDATED');};
+document.getElementById('cancelEditWorkout').onclick=cancelEditWorkout;
+
+document.getElementById('logWorkout').onclick=()=>{
+ let exercise=document.getElementById('exercise').value.trim();
+ let sets=Number(document.getElementById('sets').value);
+ let reps=Number(document.getElementById('reps').value);
+ let weight=Number(document.getElementById('weight').value)||0;
+ let type=document.getElementById('sessionType').value;
+ if(!exercise||sets<1||reps<1){toast('ENTER EXERCISE, SETS AND REPS');return;}
+
+ if(editingWorkoutIdx!==null && data.workouts[editingWorkoutIdx]){
+  const oldDate=data.workouts[editingWorkoutIdx].date;
+  data.workouts[editingWorkoutIdx]={exercise,sets,reps,weight,type,date:oldDate};
+  cancelEditWorkout();
+  save();render();
+  toast('SESSION UPDATED');
+  return;
+ }
+
+ data.workouts.push({exercise,sets,reps,weight,type,date:today()});
+ let leveled=false;
+ if(!done('train'))leveled=toggleQuest('train',true);
+ else leveled=award(10);
+ save();document.getElementById('exercise').value='';render();
+ toast(leveled?'TRAINING RECORDED // LEVEL UP! +2 POINTS':'TRAINING RECORDED // +10 EXP');
+};
+
+document.getElementById('saveCheckin').onclick=()=>{
+ let bwRaw=document.getElementById('bodyWeight').value.trim();
+ let weight=bwRaw!==''?Number(bwRaw):null;
+ let protein=Math.max(0,Number(document.getElementById('proteinToday').value)||0);
+ let steps=Math.max(0,Number(document.getElementById('stepsToday').value)||0);
+ data.checkins=data.checkins.filter(x=>x.date!==today());
+ data.checkins.push({date:today(),weight,protein,steps});
+ if(weight!==null&&weight>0){data.weights=data.weights.filter(x=>x.date!==today());data.weights.push({date:today(),weight});}
+ else if(bwRaw===''){data.weights=data.weights.filter(x=>x.date!==today());}
+ setMetric('protein',protein);setMetric('steps',steps);
+ let leveled=false;
+ if(!data.taskDefs[2].custom){
+  if(protein>=data.proteinTarget&&!done('protein'))leveled=toggleQuest('protein',true)||leveled;
+  else if(protein<data.proteinTarget&&done('protein'))toggleQuest('protein',true);
+ }
+ if(!data.taskDefs[1].custom){
+  if(steps>=data.stepTarget&&!done('steps'))leveled=toggleQuest('steps',true)||leveled;
+  else if(steps<data.stepTarget&&done('steps'))toggleQuest('steps',true);
+ }
+ save();render();
+ toast(leveled?'CHECK-IN SAVED // LEVEL UP! +2 POINTS':'CHECK-IN SAVED');
+};
+
+document.getElementById('resetDayBtn').onclick=()=>{
+ const targetDate=document.getElementById('resetDayInput').value;
+ if(!targetDate){toast('SELECT A DATE FIRST');return;}
+ if(!confirm(`Reset all quests, workouts, check-ins, and weigh-ins for ${targetDate}?`))return;
+
+ const dayQuests=data.quests[targetDate]||{};
+ let refundedExp=0;
+ let refundedQuests=0;
+ data.taskDefs.forEach(t=>{
+  if(dayQuests[t.id]){refundedExp+=t.xp;refundedQuests++;}
+ });
+
+ const dayWorkouts=data.workouts.filter(w=>w.date===targetDate);
+ if(!dayQuests.train && dayWorkouts.length>0){
+  refundedExp+=dayWorkouts.length*10;
+ }
+
+ delete data.quests[targetDate];
+ data.workouts=data.workouts.filter(w=>w.date!==targetDate);
+ data.weights=data.weights.filter(w=>w.date!==targetDate);
+ data.checkins=data.checkins.filter(c=>c.date!==targetDate);
+ data.totalQuests=Math.max(0,data.totalQuests-refundedQuests);
+ if(refundedExp>0)award(-refundedExp);
+ if(editingWorkoutIdx!==null && !data.workouts[editingWorkoutIdx])cancelEditWorkout();
+
+ save();render();
+ toast(`CLEARED DATA FOR ${targetDate}`);
+};
+
+document.getElementById('saveName').onclick=()=>{data.name=document.getElementById('nameInput').value.trim()||'PLAYER';save();render();toast('PLAYER UPDATED');};
+document.getElementById('exportData').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='HIM-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href);};
+document.getElementById('importData').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').onchange=e=>{
+ let file=e.target.files[0];if(!file)return;
+ let reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   let parsed=JSON.parse(reader.result);
+   if(typeof parsed!=='object'||!parsed||!Array.isArray(parsed.workouts))throw new Error('Invalid backup');
+   data=normalizeData(parsed);
+   save();render();toast('BACKUP RESTORED');
+  }catch(err){toast('INVALID BACKUP FILE');}
+  e.target.value='';
+ };
+ reader.readAsText(file);
+};
+document.getElementById('resetData').onclick=()=>{if(confirm('Erase ALL HIM data for this account?')){localStorage.removeItem(storageKeyForUser());data=defaults();save();render();toast('SYSTEM RESET');}};
+
+initSupabase();
+try{
+ const savedSession=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');
+ if(savedSession && savedSession.email){enterApp(savedSession);}
+}catch(e){}
+
+(function initShadowLightning(){
+ const svg=document.getElementById('lightningSvg');
+ if(!svg)return;
+ const NS='http://www.w3.org/2000/svg';
+ let activeBolts=[];
+
+ function buildPath(x1,y1,x2,y2,displace){
+  let pts=[{x:x1,y:y1},{x:x2,y:y2}];
+  let d=displace;
+  for(let iter=0;iter<4;iter++){
+   let next=[pts[0]];
+   for(let i=0;i<pts.length-1;i++){
+    let a=pts[i],b=pts[i+1];
+    let mx=(a.x+b.x)/2+(Math.random()-0.5)*d;
+    let my=(a.y+b.y)/2+(Math.random()-0.5)*d;
+    next.push({x:mx,y:my},b);
+   }
+   pts=next;
+   d*=0.52;
+  }
+  return pts.map((p,i)=>(i===0?'M':'L')+p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
+ }
+
+ function spawnStreak(x1,y1,x2,y2,lifeMs=340,withBranch=true){
+  const g=document.createElementNS(NS,'g');
+  const dist=Math.hypot(x2-x1,y2-y1);
+  const d=buildPath(x1,y1,x2,y2,Math.max(24,Math.min(110,dist*0.24)));
+
+  ['bolt-glow','bolt-mid','bolt-core'].forEach(cls=>{
+   const p=document.createElementNS(NS,'path');
+   p.setAttribute('d',d);
+   p.setAttribute('class',cls);
+   g.appendChild(p);
+  });
+
+  if(withBranch && dist>120){
+   const bx=x1+(x2-x1)*(0.35+Math.random()*0.3)+(Math.random()-0.5)*40;
+   const by=y1+(y2-y1)*(0.35+Math.random()*0.3)+(Math.random()-0.5)*40;
+   const ex=bx+(Math.random()-0.5)*150;
+   const ey=by+(Math.random()-0.2)*150;
+   const bd=buildPath(bx,by,ex,ey,36);
+   ['bolt-glow','bolt-mid'].forEach(cls=>{
+    const bp=document.createElementNS(NS,'path');
+    bp.setAttribute('d',bd);
+    bp.setAttribute('class',cls);
+    bp.style.opacity='0.65';
+    g.appendChild(bp);
+   });
+  }
+
+  svg.appendChild(g);
+  activeBolts.push({el:g,born:performance.now(),life:lifeMs});
+ }
+
+ function randomAmbientBolt(){
+  const w=window.innerWidth,h=window.innerHeight;
+  const edge=Math.floor(Math.random()*4);
+  let x1,y1,x2,y2;
+  if(edge===0){
+   x1=Math.random()*w;y1=-10;
+   x2=x1+(Math.random()-0.5)*w*0.7;y2=h*(0.35+Math.random()*0.55);
+  }else if(edge===1){
+   x1=-10;y1=Math.random()*h*0.7;
+   x2=w*(0.4+Math.random()*0.55);y2=y1+(Math.random()-0.3)*h*0.5;
+  }else if(edge===2){
+   x1=w+10;y1=Math.random()*h*0.7;
+   x2=w*(0.05+Math.random()*0.55);y2=y1+(Math.random()-0.3)*h*0.5;
+  }else{
+   x1=Math.random()*w;y1=h*0.15;
+   x2=Math.random()*w;y2=h*0.85;
+  }
+  spawnStreak(x1,y1,x2,y2,360+Math.random()*180,true);
+  if(Math.random()<0.45){
+   setTimeout(()=>spawnStreak(x1+(Math.random()-0.5)*30,y1,x2+(Math.random()-0.5)*50,y2,260,false),75);
+  }
+ }
+
+ let lastPt=null,lastMove=0;
+ window.addEventListener('pointermove',e=>{
+  const now=performance.now();
+  if(!lastPt){lastPt={x:e.clientX,y:e.clientY};lastMove=now;return;}
+  const dist=Math.hypot(e.clientX-lastPt.x,e.clientY-lastPt.y);
+  if(dist>48 && now-lastMove>45){
+   spawnStreak(lastPt.x,lastPt.y,e.clientX,e.clientY,240,false);
+   lastPt={x:e.clientX,y:e.clientY};
+   lastMove=now;
+  }
+ },{passive:true});
+
+ window.addEventListener('pointerdown',e=>{
+  const w=window.innerWidth;
+  const startX=e.clientX+(Math.random()-0.5)*220;
+  spawnStreak(Math.max(0,Math.min(w,startX)),-8,e.clientX,e.clientY,320,true);
+  lastPt={x:e.clientX,y:e.clientY};
+ },{passive:true});
+
+ function tick(now){
+  for(let i=activeBolts.length-1;i>=0;i--){
+   const b=activeBolts[i];
+   const age=now-b.born;
+   if(age>=b.life){
+    b.el.remove();
+    activeBolts.splice(i,1);
+   }else{
+    const t=age/b.life;
+    const flicker=t<0.25?1:(1-t)*(0.75+0.25*Math.sin(age*0.09));
+    b.el.style.opacity=Math.max(0,flicker).toFixed(2);
+   }
+  }
+  requestAnimationFrame(tick);
+ }
+ requestAnimationFrame(tick);
+
+ setTimeout(randomAmbientBolt,500);
+ setInterval(()=>{
+  if(!document.hidden)randomAmbientBolt();
+ },2400);
+})();
+
+</script>
+</body></html>
